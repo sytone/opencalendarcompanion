@@ -32,9 +32,10 @@ Each app checks this fork's GitHub releases for a new version a few seconds afte
 - **Day view**: a color-coded timeline that uses your Outlook category colors. It shows a now line, overlapping meetings side by side, and tentative meetings hatched.
 - **Agenda view**: an upcoming list grouped by day.
 - **Show or hide all-day events** from **More options**. Events are shown by default; your choice is saved on this PC and applies immediately to Day, Agenda, search, and the week strip's busy-day dots. Timed events, including those spanning multiple days, stay visible.
-- **Week strip** with dots on busy days, a month picker, and Today, plus keyboard navigation (arrow keys, `t` for today, `Esc`).
+- **Week strip** with dots on busy days, a month picker, and Today, plus keyboard navigation (arrow keys, `t` for today, `Esc`). The **...** menu can start weeks on Monday and show ISO week numbers; the default is Sunday without numbers, and switching back to Sunday turns the numbers off.
 - **Join** buttons for Teams, Zoom, Webex, Google Meet, and other online-meeting links.
 - **Search** across subject, location, organizer, and body preview.
+- **Hover over an event** to see its full subject, time, location, and organizer.
 - **Right-click an event** to join it, copy the meeting link, open it in Outlook on the web, or email the organizer.
 - Follows the Windows light or dark theme. Options to start with Windows (quietly, in the background) and to switch accounts.
 - Closing its taskbar window, or **Exit** from the tray menu, quits the app.
@@ -84,8 +85,7 @@ dotnet run --project src\OpenPeopleCompanion
 ```
 
 Shared code (tray, taskbar popup, sign-in, updates) lives in `src\Companion.Core`. Run the regression tests with `dotnet test OpenCalendarCompanion.slnx`.
-
-Run the calendar UI regression tests with `node --test tests\calendar-ui.test.js` using [Node.js 22 or later](https://nodejs.org/). No npm packages are needed; Node.js is only required for these tests, not to build or run the apps.
+Run the calendar UI regression tests with `node --test tests\calendar-ui.test.js tests\calendar-tooltip.test.cjs tests\calendar-week-numbers.test.cjs` using [Node.js 22 or later](https://nodejs.org/). No npm packages are needed; Node.js is only required for these tests, not to build or run the apps.
 
 The popup opens when the app starts. Pass `--background` to start with only the tray icon (that's what **Start with Windows** uses). Starting the app again opens the popup of the running instance.
 

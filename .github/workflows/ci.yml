@@ -27,7 +27,7 @@ jobs:
         node-version: '22'
 
     - name: Test calendar UI
-      run: node --test tests\calendar-ui.test.js
+      run: node --test tests\calendar-ui.test.js tests\calendar-tooltip.test.cjs tests\calendar-week-numbers.test.cjs
 
     - name: Setup .NET
       uses: actions/setup-dotnet@v6
