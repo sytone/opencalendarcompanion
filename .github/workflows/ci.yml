@@ -21,6 +21,14 @@ jobs:
     - name: Checkout code
       uses: actions/checkout@v7
 
+    - name: Setup Node.js
+      uses: actions/setup-node@v6
+      with:
+        node-version: '22'
+
+    - name: Test calendar UI
+      run: node --test tests\calendar-ui.test.js
+
     - name: Setup .NET
       uses: actions/setup-dotnet@v6
       with:

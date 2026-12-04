@@ -12,7 +12,7 @@ static class Updater
     static bool busy;
 
     internal static UpdatumManager CreateManager(AppInfo app, Architecture architecture) =>
-        new("shanselman", "opencalendarcompanion", app.Resources.GetName().Version)
+        new("sytone", "opencalendarcompanion", app.Resources.GetName().Version)
         {
             FetchOnlyLatestRelease = true,
             AssetRegexPattern = architecture switch

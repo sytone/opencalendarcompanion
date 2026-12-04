@@ -20,17 +20,18 @@ This project is an homage to that fantastic app: a small, faithful, open-source 
 
 ## Install
 
-1. Download `OpenCompanion-v0.2.0-win-x64.zip` (or `win-arm64`) from [Releases](https://github.com/shanselman/opencalendarcompanion/releases/latest).
+1. Download the `win-x64` (or `win-arm64`) ZIP from this fork's [Releases](https://github.com/sytone/opencalendarcompanion/releases/latest).
 2. Unzip it to a permanent, writable folder, for example `%LOCALAPPDATA%\Programs\OpenCompanion`, and run `OpenCalendarCompanion.exe` and/or `OpenPeopleCompanion.exe`. Each is one portable, self-contained file: no installer, no admin rights, no .NET install. Keep both executables together in the same folder.
 3. While each is running, right-click its taskbar button and choose **Pin to taskbar**.
 
-Each app checks GitHub for a new version a few seconds after it starts, and asks before updating. Both exes ship in the same zip, so updating from either app updates both files in that folder; running companion apps close for the update, then the app that started it reopens. You can also choose **Check for updates...** from the tray menu. When upgrading manually from Calendar v0.1.x, exit the running apps and extract the new ZIP over your existing Calendar folder to keep its pinned shortcut working.
+Each app checks this fork's GitHub releases for a new version a few seconds after it starts, and asks before updating. Both exes ship in the same zip, so updating from either app updates both files in that folder; running companion apps close for the update, then the app that started it reopens. You can also choose **Check for updates...** from the tray menu. When upgrading manually from Calendar v0.1.x, exit the running apps and extract the new ZIP over your existing Calendar folder to keep its pinned shortcut working.
 
 ## Features
 
 - **Pin it to the taskbar.** Clicking its taskbar button opens the calendar right above that button; click again (or click away) to tuck it away. The tray icon and **Ctrl+Alt+C** work too.
 - **Day view**: a color-coded timeline that uses your Outlook category colors. It shows a now line, overlapping meetings side by side, and tentative meetings hatched.
 - **Agenda view**: an upcoming list grouped by day.
+- **Show or hide all-day events** from **More options**. Events are shown by default; your choice is saved on this PC and applies immediately to Day, Agenda, search, and the week strip's busy-day dots. Timed events, including those spanning multiple days, stay visible.
 - **Week strip** with dots on busy days, a month picker, and Today, plus keyboard navigation (arrow keys, `t` for today, `Esc`).
 - **Join** buttons for Teams, Zoom, Webex, Google Meet, and other online-meeting links.
 - **Search** across subject, location, organizer, and body preview.
@@ -83,6 +84,8 @@ dotnet run --project src\OpenPeopleCompanion
 ```
 
 Shared code (tray, taskbar popup, sign-in, updates) lives in `src\Companion.Core`. Run the regression tests with `dotnet test OpenCalendarCompanion.slnx`.
+
+Run the calendar UI regression tests with `node --test tests\calendar-ui.test.js` using [Node.js 22 or later](https://nodejs.org/). No npm packages are needed; Node.js is only required for these tests, not to build or run the apps.
 
 The popup opens when the app starts. Pass `--background` to start with only the tray icon (that's what **Start with Windows** uses). Starting the app again opens the popup of the running instance.
 

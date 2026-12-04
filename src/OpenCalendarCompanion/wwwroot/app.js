@@ -108,6 +108,7 @@ const $ = (id) => document.getElementById(id);
 const state = {
   selected: startOfDay(new Date()),
   view: localStorage.getItem("view") === "agenda" ? "agenda" : "day",
+  showAllDay: localStorage.getItem("showAllDay") !== "false",
   range: null,          // { start, end } currently loaded
   events: [],
   categories: {},
@@ -181,9 +182,11 @@ function select(day, scroll = true) {
   ensure();
 }
 
+function isEventVisible(ev) { return state.showAllDay || !ev.isAllDay; }
+
 function eventsOn(day, list = state.events) {
   const s = startOfDay(day), e = addDays(s, 1);
-  return list.filter((ev) => ev.s < e && ev.e > s && !(ev.isAllDay && ev.e.getTime() === s.getTime()));
+  return list.filter((ev) => isEventVisible(ev) && ev.s < e && ev.e > s && !(ev.isAllDay && ev.e.getTime() === s.getTime()));
 }
 
 // ---------- rendering ----------
@@ -394,7 +397,7 @@ async function renderSearch() {
   if (!state.search.events) { $("scroller").replaceChildren(h("div", { class: "empty" }, "Searching…")); return; }
   const q = state.query.toLowerCase();
   const hits = state.search.events.filter((e) =>
-    [e.subject, e.location, e.organizer, e.preview].some((x) => x && x.toLowerCase().includes(q)));
+    isEventVisible(e) && [e.subject, e.location, e.organizer, e.preview].some((x) => x && x.toLowerCase().includes(q)));
   const byDay = new Map();
   for (const ev of hits) {
     const k = startOfDay(ev.s).getTime();
@@ -455,6 +458,20 @@ function renderPicker() {
 function join(ev) { send({ type: "join", url: ev.joinUrl }); }
 function openEvent(ev) { if (ev.webLink) send({ type: "open", url: ev.webLink }); }
 
+function toggleAllDay() {
+  const show = !state.showAllDay;
+  try {
+    localStorage.setItem("showAllDay", String(show));
+  } catch (err) {
+    if (!(err instanceof DOMException) || !["QuotaExceededError", "SecurityError"].includes(err.name)) throw err;
+    console.error("Couldn't save all-day event visibility.", err);
+    toast("Couldn't save all-day event visibility.");
+    return;
+  }
+  state.showAllDay = show;
+  render();
+}
+
 function toast(text) {
   const el = $("toast");
   el.textContent = text;
@@ -505,6 +522,7 @@ $("more").onclick = (e) => {
   const r = e.currentTarget.getBoundingClientRect();
   showMenu(r.right - 220, r.bottom + 4, [
     ["Refresh", () => refresh(true)],
+    [state.showAllDay ? "Hide all-day events" : "Show all-day events", toggleAllDay],
     ["Open Outlook on the web", () => send({ type: "open", url: "https://outlook.office.com/calendar/" })],
     "-",
     ["About Open Calendar Companion", () => send({ type: "open", url: "https://github.com/shanselman/opencalendarcompanion" })],
