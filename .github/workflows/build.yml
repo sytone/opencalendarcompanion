@@ -40,21 +40,36 @@ jobs:
       run: dotnet restore OpenCalendarCompanion.slnx
 
     - name: Install GitVersion
+      if: github.event_name != 'workflow_dispatch' || vars.FORK_RELEASE_VERSION == ''
       uses: gittools/actions/gitversion/setup@v4
       with:
         versionSpec: '6.4.x'
 
     - name: GitVersion
+      if: github.event_name != 'workflow_dispatch' || vars.FORK_RELEASE_VERSION == ''
       uses: gittools/actions/gitversion/execute@v4
       id: gitversion
 
     - name: Set version environment variables
       shell: pwsh
+      env:
+        MANUAL_VERSION: ${{ github.event_name == 'workflow_dispatch' && vars.FORK_RELEASE_VERSION || '' }}
+        GIT_VERSION: ${{ steps.gitversion.outputs.semVer }}
+        GIT_FULL_VERSION: ${{ steps.gitversion.outputs.fullSemVer }}
+        GIT_ASSEMBLY_VERSION: ${{ steps.gitversion.outputs.major }}.${{ steps.gitversion.outputs.minor }}.${{ steps.gitversion.outputs.patch }}.0
       run: |
-        $version = '${{ steps.gitversion.outputs.semVer }}'
-        $fullVersion = '${{ steps.gitversion.outputs.fullSemVer }}'
-        # Assembly version must be 4-part (x.y.z.w)
-        $assemblyVersion = "${{ steps.gitversion.outputs.major }}.${{ steps.gitversion.outputs.minor }}.${{ steps.gitversion.outputs.patch }}.0"
+        if ($env:MANUAL_VERSION) {
+          if ($env:MANUAL_VERSION -notmatch '^(0|[1-9][0-9]{0,3})\.(0|[1-9][0-9]{0,3})\.(0|[1-9][0-9]{0,3})$') {
+            throw 'FORK_RELEASE_VERSION must be a numeric version such as 0.2.2 (without v).'
+          }
+          $version = $env:MANUAL_VERSION
+          $fullVersion = $version
+          $assemblyVersion = "$version.0"
+        } else {
+          $version = $env:GIT_VERSION
+          $fullVersion = $env:GIT_FULL_VERSION
+          $assemblyVersion = $env:GIT_ASSEMBLY_VERSION
+        }
         Write-Host "Version $version ($fullVersion), assembly $assemblyVersion"
         echo "VERSION=$version" >> $env:GITHUB_ENV
         echo "FULLVERSION=$fullVersion" >> $env:GITHUB_ENV

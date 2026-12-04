@@ -101,6 +101,8 @@ dotnet publish src\OpenCalendarCompanion -c Release -r win-x64 --self-contained
 
 Signing runs only when `AZURE_CLIENT_ID`, `AZURE_CLIENT_SECRET`, `AZURE_TENANT_ID`, and `AZURE_SUBSCRIPTION_ID` are all set; otherwise the release is built unsigned. The optional repository variables `SIGNING_ENDPOINT`, `SIGNING_ACCOUNT`, and `SIGNING_PROFILE` override the Trusted Signing endpoint, account, and certificate profile.
 
+To make a fork release through the GitHub website, set the Actions repository variable `FORK_RELEASE_VERSION` to a numeric version such as `0.2.2` (without `v`). In **Actions**, run **Build Release** on the fork branch and download its `OpenCompanion-Release` artifact. Extract the artifact and create a release with a matching tag (for example `v0.2.2`) targeting that branch; attach both ZIPs. Do not move the branch between building and creating the tag. Manual runs with this variable build the ZIPs but do not publish a release.
+
 ### Developing the UI
 
 The UI is plain HTML, CSS, and JavaScript with no build step. Open it in any browser with built-in demo data:
